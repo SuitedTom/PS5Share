@@ -13,6 +13,8 @@ PS5Share is a modified version of [ProsperoGallery](https://github.com/AmineWall
 - View and download JPG, PNG, MP4 and WebM
 - HDR (`.jxr`) screenshots shown as JPG, with the HDR original available to download
 - Swipe or arrow keys to move between captures
+- Games page, latest capture banner, side rail on wide screens and bottom tabs on phones
+- Own video player with 10-second skip, speed, loop and full screen (K, J, L, M, F keys)
 - Dark theme with gold accents
 
 ## Usage

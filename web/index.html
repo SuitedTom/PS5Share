@@ -3,120 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121210">
+<meta name="theme-color" content="#11110f">
 <title>PS5Share</title>
 <style>
   :root {
-    --bg: #121210;
-    --surface: #1c1b16;
-    --surface-2: #25241d;
-    --border: rgba(255, 250, 230, .14);
-    --text: #f0eee6;
-    --muted: #a8a393;
-    --accent: #f2cf3a;
-    --accent-ink: #1e1803;
-    --radius: 12px;
+    --bg: #11110f; --panel: #1c1b16; --panel2: #24231c; --panel3: #2c2b22;
+    --line: rgba(255,250,230,.08); --line2: rgba(255,250,230,.15);
+    --text: #f3f0e7; --muted: #b0aa98; --dim: #7f7968;
+    --accent: #f2cf3a; --accent-soft: rgba(242,207,58,.12); --accent-ink: #1b1602;
+    --r: 12px; --r-lg: 18px; --shadow: 0 18px 44px rgba(0,0,0,.55);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button, select { font: inherit; color: inherit; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { color-scheme: dark; background: var(--bg); }
+  body { margin: 0; color: var(--text); min-height: 100vh;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse 80% 42% at 50% -12%, rgba(242,207,58,.07), transparent 65%), var(--bg);
+    background-attachment: fixed; }
+  [hidden] { display: none !important; }
+  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+  button, a { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 9px 16px;
+    text-decoration: none; font-weight: 550; }
+  .btn:hover { background: var(--panel3); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
 
-  /* Top bar */
-  header { position: sticky; top: 0; z-index: 5; background: rgba(18,18,16,.92);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px max(16px, env(safe-area-inset-left)) 12px max(16px, env(safe-area-inset-right)); }
-  .bar { max-width: 1400px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-  h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
-  .count { color: var(--muted); font-size: 13px; margin-left: 6px; font-weight: 400; }
-  .spacer { flex: 1; }
-  .segmented { display: inline-flex; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 3px; }
+  .top { position: sticky; top: 0; z-index: 6; height: 62px; display: flex; align-items: center; gap: 12px;
+    padding: 0 20px; background: rgba(17,17,15,.86); backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 17px; }
+  .count { color: var(--muted); font-size: 13px; flex: 1; text-align: right; }
+  .icon-btn { width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer;
+    border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); }
+  .icon-btn:hover { color: var(--text); background: var(--panel2); }
+
+  nav { position: fixed; top: 62px; bottom: 0; left: 0; width: 210px; padding: 16px 12px; z-index: 5;
+    border-right: 1px solid var(--line); background: rgba(22,22,19,.7); display: flex; flex-direction: column; gap: 4px; }
+  nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid transparent; text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--text); background: rgba(255,250,230,.05); }
+  nav a.on { color: var(--text); background: var(--accent-soft); border-color: rgba(242,207,58,.22); font-weight: 650; }
+  nav a.on svg { color: var(--accent); }
+  nav a small { margin-left: auto; color: var(--dim); font-size: 12px; font-weight: 500; }
+  main { margin-left: 210px; padding: 22px 28px 60px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  .hero { position: relative; display: block; width: 100%; height: clamp(220px, 36vh, 380px); padding: 0;
+    border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line2); background: var(--panel);
+    cursor: pointer; text-align: left; box-shadow: var(--shadow); }
+  .hero .thumb { position: absolute; inset: 0; aspect-ratio: auto; }
+  .hero .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,8,.94), rgba(10,10,8,.1) 65%); }
+  .hero .copy { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap; }
+  .hero .copy > div { flex: 1; min-width: 200px; }
+  .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .hero h2 { margin: 2px 0 0; font-size: clamp(22px, 3vw, 32px); line-height: 1.2; }
+  .hero p { margin: 2px 0 0; color: var(--muted); }
+
+  h3 { margin: 30px 0 12px; font-size: 15px; display: flex; align-items: center; gap: 12px; }
+  h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .card { display: block; width: 100%; padding: 0; text-align: left; cursor: pointer; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); text-decoration: none;
+    transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(242,207,58,.5); }
+  .thumb { display: block; position: relative; aspect-ratio: 16 / 9; background: var(--panel2); overflow: hidden; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); }
+  .meta { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+  .meta span:first-child { flex: 1; min-width: 0; }
+  .meta b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta small { color: var(--muted); font-size: 12.5px; }
+  .chip { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft);
+    color: var(--accent); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .chip svg { width: 10px; height: 10px; fill: currentColor; }
+
+  .page-title { margin: 0 0 16px; font-size: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .segmented { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px; margin-left: auto; font-size: 13.5px; }
   .segmented button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
-  .segmented button.on { background: var(--surface-2); color: var(--text); }
-  select { background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
-    padding: 7px 12px; max-width: 260px; }
-  .icon-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
-    width: 36px; height: 36px; display: inline-grid; place-items: center; cursor: pointer; }
-
-  /* Grid */
-  main { max-width: 1400px; margin: 0 auto; padding: 8px 16px 48px; }
-  .day { margin: 22px 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  @media (max-width: 600px) {
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 4px; }
-    main { padding: 4px 4px 48px; }
-    .day { margin: 18px 8px 8px; }
-  }
-  .tile { position: relative; aspect-ratio: 16 / 9; background: var(--surface); border-radius: 8px;
-    overflow: hidden; cursor: pointer; border: 0; padding: 0; display: block; width: 100%; }
-  .tile img, .tile canvas { width: 100%; height: 100%; object-fit: cover; display: block;
-    opacity: 0; transition: opacity .25s; }
-  .tile img.ready, .tile canvas { opacity: 1; }
-  .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .badge { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.7); color: #fff;
-    font-size: 12px; padding: 2px 7px; border-radius: 6px; display: flex; gap: 5px; align-items: center; }
-  .tag { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.6); color: #e4ded0;
-    font-size: 11px; padding: 1px 6px; border-radius: 5px; max-width: calc(100% - 12px);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
-
-  .state { text-align: center; color: var(--muted); padding: 80px 16px; }
-  .state button { margin-top: 14px; background: var(--accent); border: 0; color: var(--accent-ink);
-    font-weight: 600; padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .segmented button.on { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+  .games { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .state { text-align: center; color: var(--muted); padding: 90px 16px; }
+  .state .btn { margin-top: 14px; }
 
   /* Viewer */
-  .viewer { position: fixed; inset: 0; z-index: 10; background: #000; display: none;
-    flex-direction: column; }
-  .viewer.open { display: flex; }
-  .viewer-top { display: flex; align-items: center; gap: 10px;
-    padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: linear-gradient(#000c, #0000); }
-  .viewer-top .info { flex: 1; min-width: 0; }
-  .viewer-top .info div:first-child { font-weight: 600; }
-  .viewer-top .info div:last-child { color: var(--muted); font-size: 13px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .viewer-top a, .viewer-top button { background: rgba(255,255,255,.12); border: 0; color: #fff;
-    border-radius: 999px; padding: 8px 14px; text-decoration: none; cursor: pointer; font-size: 14px; }
-  .stage { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
-  .stage img, .stage video { max-width: 100%; max-height: 100%; display: block; }
-  .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12);
-    border: 0; color: #fff; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; font-size: 20px; }
-  .nav.prev { left: 12px; } .nav.next { right: 12px; }
-  .nav:disabled { opacity: .25; cursor: default; }
-  @media (hover: none) { .nav { display: none; } }
+  .viewer { position: fixed; inset: 0; z-index: 10; background: #0a0a09; display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr) auto; }
+  .stage { position: relative; min-height: 0; display: grid; place-items: center; background: #000; }
+  .stage > img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+  .arrow { position: absolute; top: 50%; margin-top: -23px; width: 46px; height: 46px; z-index: 2; cursor: pointer;
+    display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line2); background: rgba(28,27,22,.8); }
+  .arrow.prev { left: 14px; } .arrow.next { right: 14px; }
+  .arrow:disabled { opacity: .25; cursor: default; }
+  .strip { grid-column: 1; display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .strip button { flex: none; width: 112px; padding: 0; border: 2px solid transparent; border-radius: 9px;
+    overflow: hidden; background: none; cursor: pointer; opacity: .55; }
+  .strip button.on { border-color: var(--accent); opacity: 1; }
+  .details { grid-column: 2; grid-row: 1 / 3; background: var(--panel); border-left: 1px solid var(--line);
+    padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .details .icon-btn { align-self: flex-end; }
+  .details h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; }
+  .details dt { color: var(--dim); }
+  .details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .details dd.file { font-size: 12.5px; }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+
+  /* Video player */
+  .player { position: absolute; inset: 0; background: #000; }
+  .player video { width: 100%; height: 100%; object-fit: contain; }
+  .controls { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 6px 12px 8px; z-index: 3;
+    background: rgba(28,27,22,.9); border: 1px solid var(--line2); border-radius: 14px; transition: opacity .25s; }
+  .player.idle .controls { opacity: 0; pointer-events: none; }
+  .player.idle { cursor: none; }
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 22px; margin: 0; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 9px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--panel3) var(--fill, 0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4px;
+    border-radius: 50%; background: var(--accent); }
+  input[type=range]::-moz-range-track { height: 5px; border-radius: 9px; background: var(--panel3); }
+  input[type=range]::-moz-range-progress { height: 5px; border-radius: 9px; background: var(--accent); }
+  input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; background: var(--accent); }
+  .seek { width: 100%; display: block; }
+  .volume { width: 76px; }
+  .buttons { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+  .buttons > button, .buttons > a, .menu > button { display: inline-grid; place-items: center; min-width: 36px; height: 36px;
+    padding: 0 6px; border: 0; border-radius: 9px; background: none; cursor: pointer; text-decoration: none;
+    font-size: 13px; font-weight: 650; }
+  .buttons > button:hover, .buttons > a:hover, .menu > button:hover { background: var(--panel3); }
+  .buttons > button:disabled { opacity: .3; cursor: default; }
+  .buttons > .play { background: var(--accent); color: var(--accent-ink); border-radius: 50%; margin: 0 4px; }
+  .buttons > .play:hover { background: var(--accent); }
+  .play svg { fill: currentColor; }
+  .buttons .on { color: var(--accent); background: var(--accent-soft); }
+  .time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); padding: 0 8px; }
+  .spacer { flex: 1; }
+  .menu { position: relative; }
+  .menu ul { position: absolute; bottom: 44px; right: 0; margin: 0; padding: 5px; list-style: none; min-width: 90px;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow); }
+  .menu li button { width: 100%; border: 0; background: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; text-align: left; }
+  .menu li button:hover { background: var(--panel3); }
+  .menu li button.on { color: var(--accent); background: var(--accent-soft); }
+  .flash { position: absolute; top: 45%; left: 50%; margin-left: -34px; width: 68px; text-align: center; z-index: 2;
+    background: rgba(0,0,0,.7); padding: 8px 0; border-radius: 999px; pointer-events: none; }
+
+  /* Phones: bottom tabs, viewer stacked */
+  @media (max-width: 760px) {
+    nav { top: auto; right: 0; width: auto; flex-direction: row; gap: 4px; border-right: 0; border-top: 1px solid var(--line);
+      background: rgba(22,22,19,.96); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+    nav a { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11.5px; }
+    nav a small { display: none; }
+    main { margin-left: 0; padding: 14px 12px 96px; }
+    .top { padding: 0 14px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .games { grid-template-columns: minmax(0, 1fr); }
+    .meta { padding: 8px 9px; flex-wrap: wrap; gap: 2px 6px; }
+    .meta span:first-child { flex-basis: 100%; }
+    .hero .copy { left: 14px; right: 14px; bottom: 14px; }
+    .segmented { margin-left: 0; width: 100%; }
+    .segmented button { flex: 1; }
+    .viewer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+    .strip { grid-row: 2; }
+    .strip button { width: 82px; }
+    .details { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid var(--line); padding: 12px 14px; gap: 10px;
+      position: relative; max-height: 36vh; }
+    .details .icon-btn { position: absolute; top: 10px; right: 10px; }
+    .details h2 { font-size: 18px; padding-right: 46px; }
+    .details dl { gap: 4px 16px; font-size: 13px; }
+    .actions { flex-direction: row; } .actions .btn { flex: 1; }
+    .arrow { display: none; }
+    .volume, .time + .spacer { display: none; }
+    .controls { left: 6px; right: 6px; bottom: 6px; padding: 4px 8px; }
+    .buttons { justify-content: center; gap: 0; }
+    .buttons > button, .buttons > a, .menu > button { min-width: 32px; padding: 0 3px; }
+    .time { width: 100%; order: -1; text-align: center; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="bar">
-    <h1>PS5Share<span class="count" id="count"></span></h1>
-    <div class="spacer"></div>
-    <div class="segmented" id="kind">
-      <button data-kind="all" class="on">All</button>
-      <button data-kind="photo">Screenshots</button>
-      <button data-kind="video">Videos</button>
-    </div>
-    <select id="game" aria-label="Game"></select>
-    <button class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh">&#x21bb;</button>
-  </div>
+<header class="top">
+  <span class="logo"><svg viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg></span><span class="brand">PS5Share</span><span class="count" id="count"></span>
+  <button class="icon-btn" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></svg></button>
 </header>
 
-<main id="main"><div class="state">Loading…</div></main>
+<nav aria-label="Main">
+  <a href="#all" data-page="all"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>All</span><small></small></a>
+  <a href="#photos" data-page="photos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Screenshots</span><small></small></a>
+  <a href="#videos" data-page="videos"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></svg><span>Videos</span><small></small></a>
+  <a href="#games" data-page="games"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-.9 3a2.3 2.3 0 0 1-4 .8L15 15H9l-1.9 2.2a2.3 2.3 0 0 1-4-.8l-.9-3A5 5 0 0 1 7 7z"/><path d="M8 9.5v3M6.5 11h3M16 11h.01"/></svg><span>Games</span><small></small></a>
+</nav>
 
-<div class="viewer" id="viewer" role="dialog" aria-modal="true">
-  <div class="viewer-top">
-    <div class="info"><div id="v-date"></div><div id="v-sub"></div></div>
-    <a id="v-download" href="#">Download</a>
-    <a id="v-original" href="#" title="The HDR original. Opens in the Windows Photos app, for example.">Original HDR</a>
-    <button id="v-close" aria-label="Close">&#x2715;</button>
-  </div>
+<main><div class="wrap" id="view"><div class="state">Loading…</div></div></main>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" hidden>
   <div class="stage" id="stage">
-    <button class="nav prev" id="v-prev" aria-label="Previous">&#x2039;</button>
-    <button class="nav next" id="v-next" aria-label="Next">&#x203a;</button>
+    <button class="arrow prev" id="v-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="arrow next" id="v-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
+  <div class="strip" id="strip"></div>
+  <aside class="details">
+    <button class="icon-btn" id="v-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="v-game"></h2>
+    <dl id="v-facts"></dl>
+    <div class="actions">
+      <a class="btn primary" id="v-download">Download</a>
+      <a class="btn" id="v-original" title="The HDR original. Opens in the Windows Photos app, for example.">Original HDR</a>
+    </div>
+  </aside>
 </div>
 
 <script>
@@ -129,10 +228,9 @@
 
 let items = [];               // every capture, newest first
 let titles = {};              // title ID -> game name, from the .dat files
-let shown = [];               // the ones passing the current filters
-let kind = "all";
-let game = "all";
-const thumbs = new Map();     // video path -> { canvas, duration }
+let shown = [];               // the captures on this page, in viewer order
+let gameKind = "all";         // type filter on a game's page
+const thumbs = new Map();     // video path -> { url, duration }
 
 const $ = (id) => document.getElementById(id);
 const gameName = (id) => titles[id] || id;
@@ -154,8 +252,33 @@ function parseItem(path) {
   };
 }
 
+const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const dayText = (it) => it.date ? dayFormat.format(it.date) : "Unknown date";
+const timeText = (it) => it.date ? timeFormat.format(it.date) : "";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+
+const ICONS = {
+  play: '<path d="M8 5l11 7-11 7z"/>',
+  pause: '<path d="M8 5v14M16 5v14" style="stroke-width:3"/>',
+  prev: '<path d="M7 5v14M18 5l-8 7 8 7z"/>',
+  next: '<path d="M17 5v14M6 5l8 7-8 7z"/>',
+  sound: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>',
+  loop: '<path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1"/>',
+  save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+};
+const svg = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+
 async function load() {
-  $("main").innerHTML = '<div class="state">Loading…</div>';
+  $("view").innerHTML = '<div class="state">Loading…</div>';
   try {
     const res = await fetch("/api/captures", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -163,112 +286,17 @@ async function load() {
     titles = data.titles || {};
     items = data.captures.map(parseItem).sort((a, b) => b.sortKey.localeCompare(a.sortKey));
   } catch (err) {
-    $("main").innerHTML = '<div class="state">Couldn\'t reach the console.<br><small>' +
-      escapeHtml(String(err)) + '</small><br><button onclick="load()">Try again</button></div>';
+    $("view").innerHTML = '<div class="state">Couldn\'t reach the console.<br><small></small><br><button class="btn primary">Try again</button></div>';
+    $("view").querySelector("small").textContent = String(err);
+    $("view").querySelector("button").onclick = load;
     $("count").textContent = "";
     return;
   }
-  fillGameSelect();
   render();
 }
 
-function fillGameSelect() {
-  const counts = new Map();
-  for (const it of items) counts.set(it.game, (counts.get(it.game) || 0) + 1);
-  const games = [...counts.keys()].sort((a, b) => gameName(a).localeCompare(gameName(b)));
-  if (game !== "all" && !counts.has(game)) game = "all";
-  $("game").innerHTML = '<option value="all">All games</option>' +
-    games.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(gameName(g))} (${counts.get(g)})</option>`).join("");
-  $("game").value = game;
-  $("game").style.display = games.length > 1 ? "" : "none";
-}
+// ---- Thumbnails ----------------------------------------------------------
 
-// ---- Grid ----------------------------------------------------------------
-
-const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
-
-function render() {
-  shown = items.filter((it) => (kind === "all" || it.type === kind) && (game === "all" || it.game === game));
-  const photos = shown.filter((it) => it.type === "photo").length;
-  $("count").textContent = `${photos} screenshot${photos === 1 ? "" : "s"} · ${shown.length - photos} video${shown.length - photos === 1 ? "" : "s"}`;
-
-  const main = $("main");
-  main.innerHTML = "";
-  observer.disconnect();
-  thumbQueue.length = 0;
-
-  if (shown.length === 0) {
-    main.innerHTML = '<div class="state">' + (items.length ? "Nothing matches these filters." : "No captures yet.") + "</div>";
-    return;
-  }
-
-  let grid = null, lastDay = null;
-  shown.forEach((it, index) => {
-    const day = it.date ? it.date.toDateString() : "Unknown date";
-    if (day !== lastDay) {
-      lastDay = day;
-      const h = document.createElement("div");
-      h.className = "day";
-      h.textContent = it.date ? dayFormat.format(it.date) : "Unknown date";
-      main.appendChild(h);
-      grid = document.createElement("div");
-      grid.className = "grid";
-      main.appendChild(grid);
-    }
-    grid.appendChild(makeTile(it, index));
-  });
-}
-
-function makeTile(it, index) {
-  const tile = document.createElement("button");
-  tile.className = "tile";
-  tile.setAttribute("aria-label", (it.type === "video" ? "Video " : "Screenshot ") + (it.date ? it.date.toLocaleString() : it.file));
-  tile.addEventListener("click", () => openViewer(index));
-
-  if (game === "all") {
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = gameName(it.game);
-    tile.appendChild(tag);
-  }
-
-  if (it.hdr) {
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = "HDR";
-    tile.appendChild(badge);
-  }
-
-  if (it.type === "photo") {
-    const img = document.createElement("img");
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.alt = "";
-    img.onload = () => img.classList.add("ready");
-    img.src = mediaUrl(it.path);
-    tile.prepend(img);
-  } else {
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.innerHTML = "&#x25B6;<span></span>";
-    tile.appendChild(badge);
-    const cached = thumbs.get(it.path);
-    if (cached) {
-      showThumb(tile, cached);
-    } else {
-      const ph = document.createElement("div");
-      ph.className = "placeholder";
-      ph.textContent = "▶";
-      tile.prepend(ph);
-      tile._item = it;
-      observer.observe(tile);
-    }
-  }
-  return tile;
-}
-
-// ---- Video thumbnails ----------------------------------------------------
 // A <video> per tile would keep dozens of connections open. Instead, each
 // video is loaded once in the background (two at a time), one frame is
 // copied onto a canvas, and the video is let go so its connection closes.
@@ -279,20 +307,22 @@ function makeTile(it, index) {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   // iPadOS reports itself as a Mac
 
-function attachInlineVideo(tile) {
-  const v = document.createElement("video");
-  v.muted = true;
-  v.playsInline = true;
+function attachInlineVideo(box) {
+  const v = el("video", { muted: true, playsInline: true, preload: "metadata" });
   v.setAttribute("playsinline", "");
   v.setAttribute("muted", "");
-  v.preload = "metadata";
   v.addEventListener("loadedmetadata", () => {
-    if (v.duration) tile.querySelector(".badge span").textContent = formatDuration(v.duration);
-    const ph = tile.querySelector(".placeholder");   // Safari may stop here, before "loadeddata"
-    if (ph) ph.remove();
+    setLength(box, v.duration);
+    box.querySelector(".placeholder")?.remove();     // Safari may stop here
   });
-  v.src = mediaUrl(tile._item.path) + "#t=1";
-  tile.prepend(v);
+  v.src = mediaUrl(box._item.path) + "#t=1";
+  box.prepend(v);
+}
+
+// Writes a video's length into the card around this thumbnail.
+function setLength(box, seconds) {
+  const label = box.closest(".card")?.querySelector(".length");
+  if (label && seconds) label.textContent = formatDuration(seconds);
 }
 
 const thumbQueue = [];
@@ -310,13 +340,15 @@ const observer = new IntersectionObserver((entries) => {
 
 function pumpThumbs() {
   while (thumbsRunning < 2 && thumbQueue.length) {
-    const tile = thumbQueue.shift();
-    if (!tile.isConnected) continue;
+    const box = thumbQueue.shift();
+    if (!box.isConnected) continue;
+    const cached = thumbs.get(box._item.path);      // another box may have made it
+    if (cached) { showThumb(box, cached); continue; }
     thumbsRunning++;
-    makeThumb(tile._item).then((thumb) => {
+    makeThumb(box._item).then((thumb) => {
       if (thumb) {
-        thumbs.set(tile._item.path, thumb);
-        if (tile.isConnected) showThumb(tile, thumb);
+        thumbs.set(box._item.path, thumb);
+        if (box.isConnected) showThumb(box, thumb);
       }
     }).finally(() => { thumbsRunning--; pumpThumbs(); });
   }
@@ -350,21 +382,38 @@ function makeThumb(it) {
       canvas.width = w;
       canvas.height = Math.round(w * (v.videoHeight || 9) / (v.videoWidth || 16));
       try { canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height); }
-      catch { finish({ canvas: null, duration }); return; }
-      finish({ canvas, duration });
+      catch { finish({ url: null, duration }); return; }
+      finish({ url: canvas.toDataURL("image/jpeg", .82), duration });
     });
     v.addEventListener("error", () => finish(null));
     v.src = mediaUrl(it.path);
   });
 }
 
-function showThumb(tile, thumb) {
-  const ph = tile.querySelector(".placeholder");
-  if (thumb.canvas) {
-    if (ph) ph.remove();
-    tile.prepend(thumb.canvas);
+function showThumb(box, thumb) {
+  if (thumb.url && !box.querySelector("img")) {
+    box.querySelector(".placeholder")?.remove();
+    box.prepend(el("img", { src: thumb.url, alt: "" }));
   }
-  if (thumb.duration) tile.querySelector(".badge span").textContent = formatDuration(thumb.duration);
+  setLength(box, thumb.duration);
+}
+
+// The picture for a capture. Call after it is on the page for video lengths.
+function thumbnail(it) {
+  const box = el("span", { className: "thumb" });
+  box._item = it;
+  if (it.type === "photo") {
+    box.append(el("img", { src: mediaUrl(it.path), alt: "", loading: "lazy", decoding: "async" }));
+  } else {
+    const cached = thumbs.get(it.path);
+    if (cached?.url) {
+      box.append(el("img", { src: cached.url, alt: "" }));
+    } else {
+      box.append(el("span", { className: "placeholder", innerHTML: svg("play") }));
+      observer.observe(box);
+    }
+  }
+  return box;
 }
 
 function formatDuration(sec) {
@@ -373,55 +422,301 @@ function formatDuration(sec) {
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
 }
 
+// ---- Pages ---------------------------------------------------------------
+// #all, #photos, #videos, #games and #game/<title ID>
+
+function route() {
+  const [page, id] = location.hash.slice(1).split("/");
+  if (page === "game" && id) return { page: "game", id: decodeURIComponent(id) };
+  return { page: ["photos", "videos", "games"].includes(page) ? page : "all" };
+}
+
+function card(it, index) {
+  const chip = el("span", { className: "chip" });
+  if (it.type === "video") {
+    chip.innerHTML = svg("play");
+    chip.append(el("span", { className: "length", textContent: thumbs.get(it.path)?.duration ? formatDuration(thumbs.get(it.path).duration) : "Video" }));
+  } else if (it.hdr) chip.textContent = "HDR";
+  const node = el("button", { className: "card", onclick: () => openViewer(index) },
+    thumbnail(it),
+    el("span", { className: "meta" },
+      el("span", {}, el("b", { textContent: gameName(it.game) }), el("small", { textContent: timeText(it) })),
+      ...(chip.hasChildNodes() ? [chip] : [])));
+  node.setAttribute("aria-label", `${it.type === "video" ? "Video" : "Screenshot"}, ${gameName(it.game)}, ${dayText(it)} ${timeText(it)}`);
+  return node;
+}
+
+function hero(it) {
+  const copy = el("span", { className: "copy" },
+    el("div", {},
+      el("div", { className: "eyebrow", textContent: "Latest capture" }),
+      el("h2", { textContent: gameName(it.game) }),
+      el("p", { textContent: `${dayText(it)} · ${timeText(it)}` })),
+    el("span", { className: "btn primary", textContent: it.type === "video" ? "Play video" : "View screenshot" }));
+  const node = el("button", { className: "hero", onclick: () => openViewer(0) });
+  node.append(thumbnail(it), el("span", { className: "shade" }), copy);
+  return node;
+}
+
+function dayGrids(view) {
+  let grid = null, lastDay = null;
+  shown.forEach((it, index) => {
+    if (dayText(it) !== lastDay) {
+      lastDay = dayText(it);
+      grid = el("div", { className: "grid" });
+      view.append(el("h3", { textContent: lastDay }), grid);
+    }
+    grid.append(card(it, index));
+  });
+}
+
+function gamesPage(view) {
+  const groups = new Map();
+  for (const it of items) {
+    if (!groups.has(it.game)) groups.set(it.game, []);
+    groups.get(it.game).push(it);
+  }
+  const grid = el("div", { className: "grid games" });
+  view.append(el("h2", { className: "page-title", textContent: "Games" }), grid);
+  for (const [id, list] of groups) {       // newest first, like items
+    const photos = list.filter((it) => it.type === "photo").length;
+    const cover = list.find((it) => it.type === "photo") || list[0];
+    grid.append(el("a", { className: "card", href: "#game/" + encodeURIComponent(id) },
+      thumbnail(cover),
+      el("span", { className: "meta" },
+        el("span", {}, el("b", { textContent: gameName(id) }),
+          el("small", { textContent: `${plural(photos, "screenshot")} · ${plural(list.length - photos, "video")}` })),
+        el("span", { className: "chip", textContent: String(list.length) }))));
+  }
+}
+
+function render() {
+  const { page, id } = route();
+  const view = $("view");
+  observer.disconnect();
+  thumbQueue.length = 0;
+  view.innerHTML = "";
+
+  const photos = items.filter((it) => it.type === "photo").length;
+  $("count").textContent = `${plural(photos, "screenshot")} · ${plural(items.length - photos, "video")}`;
+  const totals = { all: items.length, photos, videos: items.length - photos, games: new Set(items.map((it) => it.game)).size };
+  for (const a of document.querySelectorAll("nav a")) {
+    a.classList.toggle("on", a.dataset.page === (page === "game" ? "games" : page));
+    a.querySelector("small").textContent = totals[a.dataset.page];
+  }
+
+  const kind = page === "photos" ? "photo" : page === "videos" ? "video" : page === "game" ? gameKind : "all";
+  shown = items.filter((it) => (kind === "all" || it.type === kind) && (page !== "game" || it.game === id));
+
+  if (page === "games" && items.length) return gamesPage(view);
+
+  if (page === "all" && shown.length) view.append(hero(shown[0]));
+  else if (page !== "all") {
+    const title = el("h2", { className: "page-title",
+      textContent: page === "game" ? gameName(id) : page === "photos" ? "Screenshots" : "Videos" });
+    if (page === "game") {
+      const tabs = el("div", { className: "segmented" });
+      for (const [value, text] of [["all", "All"], ["photo", "Screenshots"], ["video", "Videos"]])
+        tabs.append(el("button", { textContent: text, className: value === gameKind ? "on" : "",
+          onclick: () => { gameKind = value; render(); } }));
+      title.append(tabs);
+    }
+    view.append(title);
+  }
+
+  if (!shown.length)
+    view.append(el("div", { className: "state", textContent: items.length ? "Nothing here yet." : "No captures yet." }));
+  else dayGrids(view);
+}
+
+// ---- Video player --------------------------------------------------------
+
+let speed = 1, volume = 1, muted = false, loop = false, idleTimer = 0;
+
+function skip(video, seconds) {
+  video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + seconds));
+}
+
+function toggleFullscreen() {
+  const player = $("stage").querySelector(".player");
+  if (!player) return;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (player.requestFullscreen) player.requestFullscreen();
+  else player.querySelector("video").webkitEnterFullscreen?.();   // iPhone
+}
+
+const fill = (range) => range.style.setProperty("--fill", (range.value / range.max * 100) + "%");
+
+function speedMenu(video) {
+  const list = el("ul", { hidden: true });
+  const open = el("button", { textContent: speed + "×", ariaLabel: "Speed", onclick: () => { list.hidden = !list.hidden; } });
+  for (const r of [.25, .5, 1, 1.5, 2])
+    list.append(el("li", {}, el("button", { textContent: r + "×", className: r === speed ? "on" : "", onclick: (e) => {
+      speed = video.playbackRate = video.defaultPlaybackRate = r;
+      open.textContent = r + "×";
+      for (const b of list.querySelectorAll("button")) b.classList.toggle("on", b === e.target);
+      list.hidden = true;
+    } })));
+  const menu = el("div", { className: "menu" }, open, list);
+  menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) list.hidden = true; });
+  return menu;
+}
+
+function makePlayer(it) {
+  const video = el("video", { autoplay: true, playsInline: true, loop, volume, muted });
+  const seek = el("input", { className: "seek", type: "range", min: 0, max: 1000, value: 0, ariaLabel: "Seek" });
+  const time = el("span", { className: "time", textContent: "0:00 / 0:00" });
+  const btn = (label, html, onclick) => el("button", { innerHTML: html, title: label, ariaLabel: label, onclick });
+  const toggle = () => video.paused ? video.play() : video.pause();
+  const play = btn("Play or pause (K)", svg("play"), toggle);
+  play.className = "play";
+  const mute = btn("Mute (M)", "", () => { video.muted = !video.muted; });
+  const vol = el("input", { className: "volume", type: "range", min: 0, max: 1, step: .05, value: volume, ariaLabel: "Volume" });
+  vol.oninput = () => { video.volume = +vol.value; video.muted = false; };
+  const looper = btn("Loop", svg("loop"), () => { loop = video.loop = !loop; looper.classList.toggle("on", loop); });
+  looper.classList.toggle("on", loop);
+  const prev = btn("Previous", svg("prev"), () => step(-1));
+  const next = btn("Next", svg("next"), () => step(1));
+  prev.disabled = current <= 0;
+  next.disabled = current >= shown.length - 1;
+
+  const controls = el("div", { className: "controls" }, seek,
+    el("div", { className: "buttons" },
+      prev, btn("Back 10 seconds (J)", "−10", () => skip(video, -10)), play,
+      btn("Forward 10 seconds (L)", "+10", () => skip(video, 10)), next, time,
+      el("span", { className: "spacer" }), mute, vol, speedMenu(video), looper,
+      el("a", { innerHTML: svg("save"), title: "Download", ariaLabel: "Download", href: mediaUrl(it.path) + "?download" }),
+      btn("Full screen (F)", svg("full"), toggleFullscreen)));
+  const player = el("div", { className: "player" }, video, controls);
+
+  // Controls fade while playing and come back on any movement.
+  const wake = () => {
+    player.classList.remove("idle");
+    clearTimeout(idleTimer);
+    if (!video.paused) idleTimer = setTimeout(() => player.classList.add("idle"), 2500);
+  };
+  player.onpointermove = player.onpointerdown = player.onfocusin = player.onkeydown = wake;
+  video.onplay = () => { play.innerHTML = svg("pause"); wake(); };
+  video.onpause = () => { play.innerHTML = svg("play"); wake(); };
+  const clock = () => {
+    time.textContent = formatDuration(video.currentTime) + " / " + formatDuration(video.duration || 0);
+    seek.value = video.duration ? video.currentTime / video.duration * 1000 : 0;
+    fill(seek);
+  };
+  video.ontimeupdate = clock;
+  video.onloadedmetadata = () => {
+    video.playbackRate = speed;
+    clock();
+    addFact("Length", formatDuration(video.duration));
+    addFact("Size", `${video.videoWidth} × ${video.videoHeight}`);
+  };
+  seek.oninput = () => { fill(seek); if (video.duration) video.currentTime = seek.value / 1000 * video.duration; };
+  const sound = () => {
+    mute.innerHTML = svg(video.muted || !video.volume ? "mute" : "sound");
+    vol.value = video.muted ? 0 : video.volume;
+    fill(vol);
+  };
+  video.onvolumechange = () => { volume = video.volume; muted = video.muted; sound(); };
+  sound();
+
+  // Tap to play or pause. Double tap on a side skips 10 seconds.
+  let lastTap = 0, tapTimer = 0;
+  video.onclick = (e) => {
+    const x = e.offsetX / video.clientWidth;
+    if (Date.now() - lastTap < 300 && (x < .35 || x > .65)) {
+      clearTimeout(tapTimer);
+      const by = x < .5 ? -10 : 10;
+      skip(video, by);
+      const flash = el("div", { className: "flash", textContent: (by > 0 ? "+" : "−") + "10s" });
+      player.append(flash);
+      setTimeout(() => flash.remove(), 600);
+    } else {
+      tapTimer = setTimeout(toggle, 300);
+    }
+    lastTap = Date.now();
+  };
+  video.src = mediaUrl(it.path);
+  return player;
+}
+
 // ---- Viewer --------------------------------------------------------------
 
 let current = -1;
 
 function openViewer(index) {
   current = index;
-  $("viewer").classList.add("open");
+  $("viewer").hidden = false;
   document.body.style.overflow = "hidden";
   showCurrent();
+  $("v-close").focus();
 }
 
 function closeViewer() {
+  if (current < 0) return;
+  if (document.fullscreenElement) document.exitFullscreen();
   clearStage();
+  $("strip").innerHTML = "";
   current = -1;
-  $("viewer").classList.remove("open");
+  $("viewer").hidden = true;
   document.body.style.overflow = "";
+  const y = scrollY;
+  render();               // strip thumbnails replaced the page's observers
+  scrollTo(0, y);
 }
 
 function clearStage() {
-  const old = $("stage").querySelector("img, video");
-  if (!old) return;
-  if (old.tagName === "VIDEO") { old.pause(); old.removeAttribute("src"); old.load(); }
-  old.remove();
+  clearTimeout(idleTimer);
+  for (const old of $("stage").querySelectorAll(":scope > img, .player")) {
+    const v = old.querySelector("video");
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    old.remove();
+  }
+}
+
+function addFact(name, value) {
+  $("v-facts").append(el("dt", { textContent: name }), el("dd", { textContent: value, className: name === "File" ? "file" : "" }));
+}
+
+// Only the captures near the current one, so a big library stays quick.
+function drawStrip() {
+  const strip = $("strip");
+  strip.innerHTML = "";
+  const from = Math.max(0, current - 15);
+  shown.slice(from, current + 16).forEach((it, i) => {
+    const b = el("button", { className: from + i === current ? "on" : "", ariaLabel: `${gameName(it.game)} ${timeText(it)}`,
+      onclick: () => { current = from + i; showCurrent(); } }, thumbnail(it));
+    strip.append(b);
+  });
+  const on = strip.querySelector(".on");
+  strip.scrollLeft = on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.clientWidth) / 2;
 }
 
 function showCurrent() {
   const it = shown[current];
   clearStage();
+  $("v-game").textContent = gameName(it.game);
+  $("v-facts").innerHTML = "";
+  addFact("Type", it.type === "video" ? "Video" : it.hdr ? "HDR screenshot" : "Screenshot");
+  addFact("Date", it.date ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(it.date) : "Unknown");
+  if (it.date) addFact("Time", timeText(it));
+  addFact("File", it.file);
 
-  let el;
+  let node;
   if (it.type === "photo") {
-    el = document.createElement("img");
-    el.alt = "";
+    node = el("img", { alt: "", src: mediaUrl(it.path) });
+    node.onload = () => { if (node.isConnected) addFact("Size", `${node.naturalWidth} × ${node.naturalHeight}`); };
   } else {
-    el = document.createElement("video");
-    el.controls = true;
-    el.autoplay = true;
-    el.playsInline = true;
+    node = makePlayer(it);
   }
-  el.src = mediaUrl(it.path);
-  $("stage").prepend(el);
+  $("stage").prepend(node);
 
-  $("v-date").textContent = it.date ? dayFormat.format(it.date) + ", " + timeFormat.format(it.date) : it.file;
-  $("v-sub").textContent = gameName(it.game) + " · " + it.file;
   $("v-download").href = mediaUrl(it.path) + "?download";
   $("v-original").href = mediaUrl(it.path) + "?original&download";
-  $("v-original").style.display = it.hdr ? "" : "none";
+  $("v-original").hidden = !it.hdr;
+  $("v-prev").hidden = $("v-next").hidden = it.type === "video";   // the player has its own
   $("v-prev").disabled = current <= 0;
   $("v-next").disabled = current >= shown.length - 1;
+  drawStrip();
 }
 
 function step(delta) {
@@ -436,10 +731,19 @@ $("v-prev").onclick = () => step(-1);
 $("v-next").onclick = () => step(1);
 
 document.addEventListener("keydown", (e) => {
-  if (current < 0) return;
-  if (e.key === "Escape") closeViewer();
-  else if (e.key === "ArrowLeft") step(-1);
+  if (current < 0 || e.ctrlKey || e.metaKey) return;
+  if (e.key === "Escape") return closeViewer();
+  if (e.target.matches("input")) return;           // sliders use the arrows
+  const video = $("stage").querySelector("video");
+  const key = e.key.toLowerCase();
+  if (e.key === "ArrowLeft") step(-1);
   else if (e.key === "ArrowRight") step(1);
+  else if (!video) return;
+  else if (key === "k" || (key === " " && !e.target.matches("button, a"))) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+  else if (key === "j") skip(video, -10);
+  else if (key === "l") skip(video, 10);
+  else if (key === "m") video.muted = !video.muted;
+  else if (key === "f") toggleFullscreen();
 });
 
 // Swipe left/right on phones (screenshots only, so it can't fight the video seek bar).
@@ -454,22 +758,10 @@ $("stage").addEventListener("touchend", (e) => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
 });
 
-// ---- Filters -------------------------------------------------------------
+// ---- Start ---------------------------------------------------------------
 
-$("kind").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  kind = b.dataset.kind;
-  for (const x of $("kind").children) x.classList.toggle("on", x === b);
-  render();
-});
-$("game").addEventListener("change", (e) => { game = e.target.value; render(); });
+addEventListener("hashchange", () => { closeViewer(); gameKind = "all"; render(); scrollTo(0, 0); });
 $("refresh").addEventListener("click", load);
-
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
 load();
 </script>
 </body>

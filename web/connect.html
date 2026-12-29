@@ -3,38 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11110f">
 <title>PS5Share</title>
 <style>
-  :root { --bg: #121210; --surface: #1c1b16; --border: rgba(255, 250, 230, .14); --text: #f0eee6; --muted: #a8a393; --accent: #f2cf3a; --accent-ink: #1e1803; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { display: grid; place-items: center; padding: 24px; }
-  .card { display: flex; gap: 56px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 1100px; }
-  .qr { width: min(420px, 80vw); aspect-ratio: 1; background: #fff; border-radius: 18px; padding: 10px; }
+  :root {
+    --bg: #11110f; --panel: #1c1b16; --panel2: #24231c; --panel3: #2c2b22;
+    --line: rgba(255,250,230,.08); --line2: rgba(255,250,230,.15);
+    --text: #f3f0e7; --muted: #b0aa98; --dim: #7f7968;
+    --accent: #f2cf3a; --accent-soft: rgba(242,207,58,.12); --accent-ink: #1b1602;
+    --r: 12px; --r-lg: 18px; --shadow: 0 18px 44px rgba(0,0,0,.55);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { color-scheme: dark; background: var(--bg); }
+  body { margin: 0; color: var(--text); min-height: 100vh;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse 80% 42% at 50% -12%, rgba(242,207,58,.07), transparent 65%), var(--bg);
+    background-attachment: fixed; }
+  [hidden] { display: none !important; }
+  svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+  button, a { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 9px 16px;
+    text-decoration: none; font-weight: 550; }
+  .btn:hover { background: var(--panel3); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+
+  body { display: grid; place-items: center; padding: 24px; font-size: 18px; }
+  .panel { width: 100%; max-width: 1040px; background: var(--panel); border: 1px solid var(--line2);
+    border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 12px; padding: 18px 28px; border-bottom: 1px solid var(--line);
+    font-weight: 700; font-size: 22px; }
+  .body { display: flex; flex-wrap: wrap; gap: 44px; padding: 36px; align-items: center; justify-content: center; }
+  .qr { width: min(360px, 76vw); aspect-ratio: 1; background: #fff; border-radius: var(--r-lg); padding: 10px;
+    border: 4px solid var(--accent); }
   .qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-  .text { max-width: 520px; }
-  h1 { font-size: 40px; margin: 0 0 8px; font-weight: 700; }
-  .lead { color: var(--muted); margin: 0 0 28px; font-size: 20px; }
-  .label { color: var(--muted); font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-  .url { font: 600 34px/1.2 ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; word-break: break-all; }
-  .hint { color: var(--muted); font-size: 16px; margin: 22px 0 0; }
-  a.browse { display: inline-block; margin-top: 28px; color: var(--accent-ink); background: var(--accent);
-    text-decoration: none; padding: 12px 24px; border-radius: 999px; font-weight: 600; }
-  a.browse:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .text { flex: 1; min-width: 260px; }
+  h1 { margin: 0 0 20px; font-size: 32px; line-height: 1.2; }
+  ol { list-style: none; padding: 0; margin: 0 0 24px; counter-reset: s; color: var(--muted); }
+  li { counter-increment: s; display: flex; gap: 14px; margin-bottom: 14px; }
+  li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; font-size: 15px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .url { font: 600 28px/1.25 ui-monospace, "SF Mono", Menlo, monospace; background: var(--bg);
+    border: 1px solid var(--line2); border-radius: var(--r); padding: 14px 18px; word-break: break-all; margin-bottom: 22px; }
+  .btn { padding: 13px 26px; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="qr"><img src="/qr.svg" alt="QR code for the PS5Share address"></div>
-    <div class="text">
-      <h1>PS5Share</h1>
-      <p class="lead">Scan the code with your phone's camera, or type the address into any browser.</p>
-      <div class="label">Address</div>
-      <div class="url" id="url">…</div>
-      <p class="hint">Your phone or PC has to be on the same network as this PS5.</p>
-      <a class="browse" href="/">Browse on this PS5</a>
+  <div class="panel">
+    <div class="head"><span class="logo"><svg viewBox="0 0 24 24" style="stroke-width:2.2"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg></span>PS5Share</div>
+    <div class="body">
+      <div class="qr"><img src="/qr.svg" alt="QR code for the PS5Share address"></div>
+      <div class="text">
+        <h1>Your captures, on any screen</h1>
+        <ol>
+          <li>Join the same network as this PS5.</li>
+          <li>Scan the code with your phone's camera, or type the address below.</li>
+        </ol>
+        <div class="url" id="url">…</div>
+        <a class="btn primary" href="/">Browse on this PS5</a>
+      </div>
     </div>
   </div>
 <script>
