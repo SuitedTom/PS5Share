@@ -1,0 +1,65 @@
+name: Build PS5Share (PS5 14.42)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Full release (unticked = pre-release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bash build-essential ca-certificates clang-18 git lld-18 llvm-18 make xxd
+
+      - name: Install ps5-payload-sdk (built from source, clang-18 CRT for 14.42)
+        run: |
+          git clone --depth 1 https://github.com/ps5-payload-dev/sdk.git /tmp/ps5-sdk
+          export PATH="/usr/lib/llvm-18/bin:${PATH}"
+          export LLVM_CONFIG="/usr/lib/llvm-18/bin/llvm-config"
+          sudo -E make -C /tmp/ps5-sdk DESTDIR=/opt/ps5-payload-sdk install
+          rm -rf /tmp/ps5-sdk
+
+      - name: Build PS5Share.elf
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+        run: |
+          make clean ps5
+
+      - name: Show built ELF and SHA-256
+        run: |
+          ls -lh PS5Share.elf
+          sha256sum PS5Share.elf
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ !inputs.release }}
+          make_latest: ${{ inputs.release }}
+          body: |
+            Download `PS5Share.elf` and send it to the ELF loader (port `9021`). Built from source against a fresh clang-18 SDK, so this is safe to use on firmware 14.42.
+          files: |
+            PS5Share.elf
+          generate_release_notes: false
+
+      - name: Upload build artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS5Share
+          path: PS5Share.elf
+          if-no-files-found: error
