@@ -164,8 +164,8 @@ static void *client_thread(void *arg) {
 static void *icon_thread(void *arg) {
     (void)arg;
     int result = launcher_install(PORT);
-    if (result == 1) notify("Gallery: icon added to the Media tab");
-    else if (result < 0) notify("Gallery: couldn't add the Media tab icon");
+    if (result == 1) notify("PS5Share: icon added to the Media tab");
+    else if (result < 0) notify("PS5Share: couldn't add the Media tab icon");
     return NULL;
 }
 
@@ -176,11 +176,11 @@ int main(void) {
     signal(SIGPIPE, SIG_IGN);
 
     instance_take_over();   // stops an older copy that's still running
-    notify("Gallery starting...");
+    notify("PS5Share starting...");
 
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd == -1) {
-        notify("Gallery: socket failed");
+        notify("PS5Share: socket failed");
         return 1;
     }
 
@@ -193,19 +193,19 @@ int main(void) {
     server_addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
     if (bind(fd, (struct sockaddr *)&server_addr, sizeof(server_addr)) != 0) {
-        notify("Gallery: port " PORT_STR " is busy (already running?)");
+        notify("PS5Share: port " PORT_STR " is busy (already running?)");
         close(fd);
         return 1;
     }
     if (listen(fd, 64) != 0) {
-        notify("Gallery: listen failed");
+        notify("PS5Share: listen failed");
         close(fd);
         return 1;
     }
 
     char url[64], message[128];
     gallery_url(url, sizeof(url));
-    snprintf(message, sizeof(message), "Gallery running: %s", url);
+    snprintf(message, sizeof(message), "PS5Share running: %s", url);
     notify(message);
 
     pthread_attr_t attr;

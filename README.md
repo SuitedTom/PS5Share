@@ -24,7 +24,7 @@ PS5Share is a modified version of [ProsperoGallery](https://github.com/AmineWall
    nc -q0 <PS5_IP> 9021 < PS5Share.elf
    ```
    If your `nc` doesn't accept `-q0`, use `-N` or `-w 1`.
-4. Wait for the "Gallery running" notification.
+4. Wait for the "PS5Share running" notification.
 5. Open **PS5Share** in the Media tab and scan the QR code, or go to `http://<PS5_IP>:1337` in a browser on the same network.
 
 PS5Share runs until the console restarts, so send it again after each jailbreak. Sending it while it is already running replaces the running copy. To update, send the newer `PS5Share.elf`.
