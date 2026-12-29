@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PS5Share</title>
 <style>
-  :root { --bg: #0b0d12; --surface: #151922; --border: #262c3b; --text: #e8ebf2; --muted: #8a93a6; --accent: #3d7bff; }
+  :root { --bg: #121210; --surface: #1c1b16; --border: rgba(255, 250, 230, .14); --text: #f0eee6; --muted: #a8a393; --accent: #f2cf3a; --accent-ink: #1e1803; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -20,9 +20,9 @@
   .url { font: 600 34px/1.2 ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface);
     border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; word-break: break-all; }
   .hint { color: var(--muted); font-size: 16px; margin: 22px 0 0; }
-  a.browse { display: inline-block; margin-top: 28px; color: #fff; background: var(--accent);
+  a.browse { display: inline-block; margin-top: 28px; color: var(--accent-ink); background: var(--accent);
     text-decoration: none; padding: 12px 24px; border-radius: 999px; font-weight: 600; }
-  a.browse:focus { outline: 3px solid #fff; outline-offset: 3px; }
+  a.browse:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
 </style>
 </head>
 <body>
