@@ -1,5 +1,6 @@
 #include "http.h"
 #include "jxr.h"
+#include "webm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -167,8 +168,21 @@ void serve_path(int client, const char *full, const char *range, const char *dow
                  "Content-Disposition: attachment; filename=\"%s\"\r\n", download_name);
     }
 
+    // Rebase non-zero PS5 WebM timestamps to 0 on the fly (same size/offsets).
+    WebmPatchList patches = {0};
+    if (ends_with(full, ".webm")) {
+        webm_build_patches(f, (int64_t)size, &patches);
+        if (fseeko(f, start, SEEK_SET) != 0) {
+            webm_patches_free(&patches);
+            fclose(f);
+            send_text(client, 500, "Seek failed");
+            return;
+        }
+    }
+
     long long remaining = end - start + 1;   // +1 because end is inclusive
     if (!send_headers(client, status, content_type_for(full), (size_t)remaining, extra)) {
+        webm_patches_free(&patches);
         fclose(f);
         return;
     }
@@ -177,16 +191,23 @@ void serve_path(int client, const char *full, const char *range, const char *dow
     // thread, so each one needs its own buffer (a static one would be shared).
     char *chunk = malloc(CHUNK_SIZE);
     if (chunk == NULL) {
+        webm_patches_free(&patches);
         fclose(f);
         return;
     }
+    int64_t pos = (int64_t)start;
+    size_t patch_cursor = 0;
     while (remaining > 0) {
         size_t want = remaining < CHUNK_SIZE ? (size_t)remaining : CHUNK_SIZE;
         size_t n = fread(chunk, 1, want, f);
         if (n == 0) break;
+        if (patches.count > 0)
+            webm_apply_patches(&patches, &patch_cursor, pos, (uint8_t *)chunk, n);
         if (!send_all(client, chunk, n)) break;
+        pos += (int64_t)n;
         remaining -= n;
     }
     free(chunk);
+    webm_patches_free(&patches);
     fclose(f);
 }
