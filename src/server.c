@@ -6,6 +6,9 @@
 #include "qr.h"
 #include "web_connect_html.h"   // generated from web/ by the Makefile
 #include "web_index_html.h"
+#include "web_inter_400_woff2.h"
+#include "web_inter_600_woff2.h"
+#include "web_style_css.h"
 
 #include <arpa/inet.h>
 #include <ifaddrs.h>
@@ -17,13 +20,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
 
-// The PS5 build passes -DMEDIA_ROOT="/user/av_contents" (see the Makefile).
-#ifndef MEDIA_ROOT
-#define MEDIA_ROOT "./test_folder/user/av_contents"
+// The PS5 build passes -DUSER_ROOT="/user" (see the Makefile).
+#ifndef USER_ROOT
+#define USER_ROOT "./test_folder/user"
 #endif
+#define MEDIA_ROOT USER_ROOT "/av_contents"
 
 #define PORT 1337
 #define PORT_STR "1337"
@@ -78,6 +83,54 @@ static void gallery_url(char *out, size_t out_size) {
     snprintf(out, out_size, "http://%s:%d/", ip, PORT);
 }
 
+// --- The pages, and what they load -------------------------------------------
+
+static const struct {
+    const char *path, *type;
+    const void *data;
+    const unsigned int *len;
+    bool keep;                  // the browser may keep it for a day
+} FILES[] = {
+    { "/",                "text/html; charset=utf-8", web_index_html,      &web_index_html_len,      false },
+    { "/index.html",      "text/html; charset=utf-8", web_index_html,      &web_index_html_len,      false },
+    { "/connect",         "text/html; charset=utf-8", web_connect_html,    &web_connect_html_len,    false },
+    { "/style.css",       "text/css; charset=utf-8",  web_style_css,       &web_style_css_len,       false },
+    { "/inter-400.woff2", "font/woff2",               web_inter_400_woff2, &web_inter_400_woff2_len, true },
+    { "/inter-600.woff2", "font/woff2",               web_inter_600_woff2, &web_inter_600_woff2_len, true },
+};
+
+static bool send_page_file(int client, const char *path) {
+    for (size_t i = 0; i < sizeof(FILES) / sizeof(FILES[0]); i++) {
+        if (strcmp(path, FILES[i].path) != 0) continue;
+        if (send_headers(client, 200, FILES[i].type, *FILES[i].len,
+                         FILES[i].keep ? "Cache-Control: max-age=86400\r\n" : "Cache-Control: no-cache\r\n"))
+            send_all(client, FILES[i].data, *FILES[i].len);
+        return true;
+    }
+    return false;
+}
+
+// A game's icon, from where the PS5 keeps it for the home screen. The page
+// shows the game's first letter when there is none (a deleted game, say).
+static void send_icon(int client, const char *title_id) {
+    static const char *const PLACES[] = {
+        USER_ROOT "/appmeta/%s/icon0.png",
+        USER_ROOT "/app/%s/sce_sys/icon0.png",
+    };
+    // Title IDs are only letters and digits, so this can't lead anywhere else.
+    bool valid = strlen(title_id) == 9 &&
+                 strspn(title_id, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == 9;
+    for (size_t i = 0; valid && i < sizeof(PLACES) / sizeof(PLACES[0]); i++) {
+        char full[128];
+        struct stat st;
+        snprintf(full, sizeof(full), PLACES[i], title_id);
+        if (stat(full, &st) != 0) continue;
+        serve_path(client, full, NULL, NULL);
+        return;
+    }
+    send_text(client, 404, "No icon");
+}
+
 // --- One request -------------------------------------------------------------
 
 static void handle_client(int client) {
@@ -112,9 +165,8 @@ static void handle_client(int client) {
 
     if (strcmp(method, "GET") != 0) {
         send_text(client, 405, "Method not allowed");
-    } else if (strcmp(path, "/") == 0 || strcmp(path, "/index.html") == 0) {
-        send_response(client, 200, "text/html; charset=utf-8",
-                      web_index_html, web_index_html_len);
+    } else if (send_page_file(client, path)) {
+        // One of the page's own files: sent.
     } else if (strcmp(path, "/api/captures") == 0) {
         Buffer b;
         buf_init(&b);
@@ -126,9 +178,8 @@ static void handle_client(int client) {
         buf_free(&b);
     } else if (strncmp(path, "/media/", 7) == 0) {
         serve_file(client, MEDIA_ROOT, path + 7, range, download, original);
-    } else if (strcmp(path, "/connect") == 0) {
-        send_response(client, 200, "text/html; charset=utf-8",
-                      web_connect_html, web_connect_html_len);
+    } else if (strncmp(path, "/icon/", 6) == 0) {
+        send_icon(client, path + 6);
     } else if (strcmp(path, "/api/info") == 0) {
         char url[64], json[128];
         gallery_url(url, sizeof(url));

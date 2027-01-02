@@ -6,9 +6,10 @@ under the terms of the GNU General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option)
 any later version. See LICENSE.
 
-PS5Share is a modified version of ProsperoGallery: renamed, and updated to
+PS5Share is a modified version of ProsperoGallery: renamed, updated to
 build and run on PS5 firmware 14.2x and newer (see README.md
-notes on the firmware 14.2x crt1.o fix). It says that it is
+notes on the firmware 14.2x crt1.o fix), and with web pages of its own
+(January 2027). It says that it is
 modified and does not present itself as the original ProsperoGallery.
 
 See CREDITS.md for the full list of third-party code this includes.

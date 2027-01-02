@@ -10,5 +10,7 @@ Thank you to the projects PS5Share is built from:
   tab icon
 - [QR Code generator library](https://github.com/nayuki/QR-Code-generator) by Project Nayuki (MIT License)
 - [jxrlib](https://github.com/4creators/jxrlib) by Microsoft, used to decode HDR screenshots (BSD 2-Clause License)
+- [Inter](https://github.com/rsms/inter) by Rasmus Andersson and contributors, the letters of the web pages
+  (SIL Open Font License 1.1, `web/OFL.txt`; the Latin letters of two of its weights, as WOFF2)
 - [stb_image_write](https://github.com/nothings/stb) by Sean Barrett, used to save the converted JPGs
   (public domain / MIT License)

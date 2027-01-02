@@ -8,8 +8,9 @@ set(GEN ${CMAKE_CURRENT_BINARY_DIR}/gen)
 set(EMBEDDED)
 
 # Turn a file into a C array header, the same way the Makefile does.
-foreach(file web/index.html web/connect.html assets/icon0.png)
-    string(REGEX REPLACE "[/.]" "_" name ${file})
+foreach(file web/index.html web/connect.html web/style.css
+        web/inter-400.woff2 web/inter-600.woff2 assets/icon0.png)
+    string(REGEX REPLACE "[/.-]" "_" name ${file})
     add_custom_command(
             OUTPUT ${GEN}/${name}.h
             COMMAND ${CMAKE_COMMAND} -E make_directory ${GEN}

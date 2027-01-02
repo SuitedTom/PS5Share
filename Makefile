@@ -18,7 +18,9 @@ PS5_CC = $(PS5_PAYLOAD_SDK)/bin/prospero-clang
 
 SRC := $(wildcard src/*.c) third_party/qrcodegen/qrcodegen.c
 HDR := $(wildcard src/*.h) third_party/qrcodegen/qrcodegen.h
-EMBED := $(GEN)/web_index_html.h $(GEN)/web_connect_html.h $(GEN)/assets_icon0_png.h
+EMBED := $(GEN)/web_index_html.h $(GEN)/web_connect_html.h $(GEN)/web_style_css.h \
+         $(GEN)/web_inter_400_woff2.h $(GEN)/web_inter_600_woff2.h \
+         $(GEN)/assets_icon0_png.h
 
 # jxrlib (JPEG XR decoder, for HDR screenshots). It's built with its own
 # flags and with warnings off, since it's third-party code written for Windows.
@@ -40,6 +42,9 @@ all: server
 # path it was given, e.g. web/index.html -> web_index_html / web_index_html_len.
 $(GEN)/web_index_html.h: web/index.html
 $(GEN)/web_connect_html.h: web/connect.html
+$(GEN)/web_style_css.h: web/style.css
+$(GEN)/web_inter_400_woff2.h: web/inter-400.woff2
+$(GEN)/web_inter_600_woff2.h: web/inter-600.woff2
 $(GEN)/assets_icon0_png.h: assets/icon0.png
 $(EMBED):
 	@mkdir -p $(GEN)
@@ -62,7 +67,7 @@ $(ELF): $(SRC) $(HDR) $(EMBED) $(PS5_JXR_OBJ)
 ifndef PS5_PAYLOAD_SDK
 	$(error PS5_PAYLOAD_SDK is undefined)
 endif
-	$(PS5_CC) -Wall -O2 -DPS5 -DMEDIA_ROOT='"/user/av_contents"' \
+	$(PS5_CC) -Wall -O2 -DPS5 -DUSER_ROOT='"/user"' \
 		$(INCLUDES) -o $@ $(SRC) $(PS5_JXR_OBJ) \
 		-lSceUserService -lSceIpmi -lSceAppInstUtil
 

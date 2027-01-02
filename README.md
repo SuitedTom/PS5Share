@@ -1,19 +1,18 @@
 # PS5Share
 
-Share your PS5 screenshots and clips to your phone or PC over your home network. For jailbroken PS5, firmware **14.42**.
+A PS5 payload that shares your screenshots and clips to your phone or PC over your home network. For jailbroken PS5, firmware **14.42**.
 
 PS5Share is a modified version of [ProsperoGallery](https://github.com/AmineWallah/ProsperoGallery), updated for firmware 14.2x+.
 
 ## Features
 
-- Web gallery, newest first, grouped by day
-- Filter by game, screenshots or videos
+- Web gallery for PC and phone: opens with your latest capture, then a wall of captures for each day
+- Screenshots, Videos and Games pages, and a page for each game with its own icon
+- Full-screen viewer: swipe or arrow keys, zoom (pinch, double tap or wheel), details (I key) and a strip of the captures around it
 - Adds a **PS5Share** icon to the Media tab that shows a QR code and address
 - **Browse on this PS5** button to view captures on the console itself
 - View and download JPG, PNG, MP4 and WebM
 - HDR (`.jxr`) screenshots shown as JPG, with the HDR original available to download
-- Swipe or arrow keys to move between captures
-- Games page, latest capture banner, side rail on wide screens and bottom tabs on phones
 - Own video player with 10-second skip, speed, loop and full screen (K, J, L, M, F keys)
 - Dark theme with gold accents
 
@@ -72,6 +71,7 @@ Open `http://localhost:1337`. Put captures in `test_folder` using the PS5 layout
 ```
 test_folder/user/av_contents/photo/NPXS40087/<TitleID>/<folder>/<capture>.jpg
 test_folder/user/av_contents/video/NPXS40087/<TitleID>/<folder>/<capture>.mp4
+test_folder/user/appmeta/<TitleID>/icon0.png          (the game's icon, if you have it)
 ```
 
 ## License and credits
